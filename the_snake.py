@@ -49,7 +49,7 @@ class GameObject:
     def __init__(
             self,
             body_color=BOARD_BACKGROUND_COLOR,
-            position=[SCREEN_CENTER]
+            position=SCREEN_CENTER
     ):
         self.body_color = body_color
         self.position = position
@@ -75,8 +75,7 @@ class Apple(GameObject):
         """Устанавливает случайные координаты яблока на игровом поле."""
         apple_x = randint(0, GRID_WIDTH - 1) * GRID_SIZE
         apple_y = randint(0, GRID_HEIGHT - 1) * GRID_SIZE
-        apple_position = (apple_x, apple_y)
-        return apple_position
+        return (apple_x, apple_y)
 
     def draw(self):
         """Отрисовка яблока в виде квадратной ячейки со стороной GRID_SiZE."""
