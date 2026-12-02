@@ -30,6 +30,11 @@ SNAKE_COLOR = (0, 255, 0)
 # Скорость змейки
 SPEED = 5
 
+# Триггеры для изменения скорости змейки
+SNAKE_LENGHT_1 = 5
+SNAKE_LENGHT_2 = 10
+SNAKE_LENGHT_3 = 15
+
 # Настройка игрового окна:
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
 
@@ -46,7 +51,6 @@ class GameObject:
     Attributes:
         body_color (tuple): цвет объекта.
         position (tuple): координаты объекта
-        (по умолчанию - центр игрового поля).
     """
 
     def __init__(
@@ -54,6 +58,14 @@ class GameObject:
             body_color=BOARD_BACKGROUND_COLOR,
             position=SCREEN_CENTER
     ):
+        """Инициализация базового класса.
+
+        Args:
+            body_color (tuple, optional): Цвет объекта.
+            По умолчанию BOARD_BACKGROUND_COLOR.
+            position (tuple, optional): Координаты объекта.
+            По умолчанию SCREEN_CENTER.
+        """
         self.body_color = body_color
         self.position = position
 
@@ -87,6 +99,13 @@ class Apple(GameObject):
     """
 
     def __init__(self, body_color=APPLE_COLOR, position=None):
+        """Инициализация класса Apple
+
+        Args:
+            body_color (tuple, optional): Цвет яблока.
+            По умолчанию APPLE_COLOR.
+            position (tuple, optional): Координаты яблока. По умолчанию None.
+        """
         super().__init__(body_color, position)
         self.position = self.randomize_position([SCREEN_CENTER])
 
@@ -126,6 +145,12 @@ class Snake(GameObject):
     """
 
     def __init__(self, body_color=SNAKE_COLOR):
+        """Инициализация класса Snake.
+
+        Args:
+            body_color (tuple, optional): Цвет змейки.
+            По умолчанию SNAKE_COLOR.
+        """
         super().__init__(body_color)
         self.reset()
         self.direction = RIGHT
@@ -169,11 +194,11 @@ class Snake(GameObject):
         Returns:
             int: величина прироста скорости змейки.
         """
-        if self.lenght > 15:
+        if self.lenght > SNAKE_LENGHT_3:
             return 5
-        elif self.lenght > 10:
+        elif self.lenght > SNAKE_LENGHT_2:
             return 3
-        elif self.lenght > 5:
+        elif self.lenght > SNAKE_LENGHT_1:
             return 2
         return 0
 
