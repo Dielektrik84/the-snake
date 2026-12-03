@@ -31,9 +31,15 @@ SNAKE_COLOR = (0, 255, 0)
 SPEED = 5
 
 # Триггеры для изменения скорости змейки
-SNAKE_LENGHT_1 = 5
-SNAKE_LENGHT_2 = 10
-SNAKE_LENGHT_3 = 15
+SNAKE_LENGHT_SHORT = 5
+SNAKE_LENGHT_MIDDLE = 10
+SNAKE_LENGHT_LONG = 15
+
+# Прирост скорости змейки
+START = 0
+SLOW = 2
+FAST = 3
+CRAZY = 5
 
 # Настройка игрового окна:
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
@@ -55,9 +61,9 @@ class GameObject:
 
     def __init__(
             self,
-            body_color=BOARD_BACKGROUND_COLOR,
-            position=SCREEN_CENTER
-    ):
+            body_color: tuple = BOARD_BACKGROUND_COLOR,
+            position: tuple = SCREEN_CENTER
+    ) -> None:
         """Инициализация базового класса.
 
         Args:
@@ -69,7 +75,7 @@ class GameObject:
         self.body_color = body_color
         self.position = position
 
-    def draw(self):
+    def draw(self) -> None:
         """Метод определяется в дочерних классах.
 
         Raises:
@@ -77,11 +83,15 @@ class GameObject:
         """
         raise NotImplementedError('Метод невозможно использовать в GameObject')
 
-    def draw_cell(self, position, body_color, border_color):
+    def draw_cell(self,
+                  position: tuple,
+                  body_color: tuple,
+                  border_color: tuple
+                  ) -> None:
         """Закрашивание ячейки.
 
         Args:
-            position (tiple): Координаты верхнего левого угла ячейки
+            position (tuple): Координаты верхнего левого угла ячейки
             body_color (tuple): Цвет ячейки RGB
             border_color (tuple): Цвет границ ячейки RGB
         """
@@ -98,7 +108,10 @@ class Apple(GameObject):
         position (tuple): координаты яблока (по умолчанию None).
     """
 
-    def __init__(self, body_color=APPLE_COLOR, position=None):
+    def __init__(self,
+                 body_color: tuple = APPLE_COLOR,
+                 position: tuple = SCREEN_CENTER
+                 ) -> None:
         """Инициализация класса Apple
 
         Args:
@@ -109,12 +122,15 @@ class Apple(GameObject):
         super().__init__(body_color, position)
         self.position = self.randomize_position([SCREEN_CENTER])
 
-    def randomize_position(self, occuped_positions):
+    def randomize_position(self,
+                           occuped_positions: list[tuple]
+                           ) -> tuple:
         """Устанавливает случайные координаты яблока на игровом поле
         с учетом уже занятых координат.
 
         Args:
-            occuped_positions (list): Список кортежей с координатами змейки.
+            occuped_positions (list[tuple]): Список кортежей
+            с координатами змейки.
 
         Returns:
             tuple: Координаты яблока.
@@ -125,7 +141,7 @@ class Apple(GameObject):
             if (apple_x, apple_y) not in occuped_positions:
                 return (apple_x, apple_y)
 
-    def draw(self):
+    def draw(self) -> None:
         """Отрисовка яблока с помощью метода draw_cell()"""
         self.draw_cell(self.position, self.body_color, BORDER_COLOR)
 
@@ -144,7 +160,7 @@ class Snake(GameObject):
         last (tuple): координаты хвоста змейки (последней ячейки).
     """
 
-    def __init__(self, body_color=SNAKE_COLOR):
+    def __init__(self, body_color: tuple = SNAKE_COLOR):
         """Инициализация класса Snake.
 
         Args:
@@ -155,7 +171,7 @@ class Snake(GameObject):
         self.reset()
         self.direction = RIGHT
 
-    def get_head_position(self):
+    def get_head_position(self) -> tuple:
         """Получение координат головы змейки.
 
         Returns:
@@ -163,7 +179,7 @@ class Snake(GameObject):
         """
         return self.positions[0]
 
-    def move(self):
+    def move(self) -> None:
         """Реализация движения змейки.
         Получает координаты головы змейки методом get_head_position().
         Изменяет текущие координаты головы змейки
@@ -188,19 +204,19 @@ class Snake(GameObject):
         if len(self.positions) > self.lenght:
             del self.positions[-1]
 
-    def set_speed_up(self):
+    def set_speed_up(self) -> int:
         """Изменение скорости змейки.
 
         Returns:
             int: величина прироста скорости змейки.
         """
-        if self.lenght > SNAKE_LENGHT_3:
-            return 5
-        elif self.lenght > SNAKE_LENGHT_2:
-            return 3
-        elif self.lenght > SNAKE_LENGHT_1:
-            return 2
-        return 0
+        if self.lenght > SNAKE_LENGHT_LONG:
+            return CRAZY
+        elif self.lenght > SNAKE_LENGHT_MIDDLE:
+            return FAST
+        elif self.lenght > SNAKE_LENGHT_SHORT:
+            return SLOW
+        return START
 
     def reset(self):
         """Восстанавливает исходные значения длины и координат ячеек змейки.
@@ -212,7 +228,7 @@ class Snake(GameObject):
         self.next_direction = None
         self.last = None
 
-    def draw(self):
+    def draw(self) -> None:
         """Отрисовка головы и тела змейки методом draw_sell().
         Затирание хвоста змейки методом draw_cell().
         """
@@ -230,18 +246,18 @@ class Snake(GameObject):
                            BOARD_BACKGROUND_COLOR
                            )
 
-    def update_direction(self):
+    def update_direction(self) -> None:
         """Обновляет направление змейки после указания игроком."""
         if self.next_direction:
             self.direction = self.next_direction
             self.next_direction = None
 
 
-def handle_keys(game_object):
+def handle_keys(game_object: Snake) -> None:
     """Обработка действий пользователя.
 
     Args:
-        game_object (class): Экзмепляр класса
+        game_object (Snake): Экзмепляр класса Snake
     """
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
